@@ -29,3 +29,6 @@
 [submodule "apps/blackjack"]
 	path = apps/blackjack
 	url = git@github.com:plungarini/blackjack-even.git
+[submodule "apps/quiet-minute"]
+	path = apps/quiet-minute
+	url = git@github.com:plungarini/quiet-minute-even.git

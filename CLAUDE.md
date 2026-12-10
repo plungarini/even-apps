@@ -483,3 +483,4 @@ Also in `ARCHITECTURE.md`:
 | Example: weather app                   | https://github.com/nickustinov/weather-even-g2                 |
 | Example: tesla app                     | https://github.com/nickustinov/tesla-even-g2                   |
 | Deep research doc                      | ./docs/even-hub-research.md                                    |
+| Widget testing in the simulator        | ./docs/widget-simulator-testing.md (`scripts/widget-sim.mjs`)  |

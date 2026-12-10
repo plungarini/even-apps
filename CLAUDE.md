@@ -207,11 +207,19 @@ export default defineConfig({
 	"description": "Longer description shown in the Even Hub portal.",
 	"author": "Pietro Lungarini",
 	"entrypoint": "index.html",
-	"permissions": {
-		"network": ["*"]
-	}
+	"permissions": [
+		{
+			"name": "network",
+			"desc": "Why the app needs the network, in plain words (1-300 characters).",
+			"whitelist": ["https://api.example.com"]
+		}
+	]
 }
 ```
+
+**Permissions are an array of objects, not a key-value map** (`"permissions": {"network": [...]}` fails validation). Valid names: `network`, `location`, `g2-microphone`, `phone-microphone`, `album`, `camera`. Declare only what the app uses; unused entries are flagged at review.
+
+**`network.whitelist`:** one full origin per entry (`https://api.example.com`); no wildcards or bare hostnames, and plain `http://` is only for local dev. According to the official docs the Even app blocks every WebView request (`fetch`, `XMLHttpRequest`, WebSocket) to an origin that is not listed, and an empty list allows nothing. In practice enforcement has been seen to be looser (a user's custom server URL worked without being listed), so always list every origin the app calls anyway; do not rely on it being unenforced. The whitelist does not bypass CORS: the server must still send the right `Access-Control-Allow-Origin` headers. Source: https://hub.evenrealities.com/docs/build/networking and https://hub.evenrealities.com/docs/ship/packaging.
 
 **`package_id` rules:** reverse-domain format, all lowercase letters or numbers per segment, no hyphens. Valid: `com.plungarini.weather`. Invalid: `com.plungarini.my-weather`.
 

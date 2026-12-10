@@ -105,16 +105,21 @@ Every Even Hub app needs an `app.json` at the project root. This describes the a
   "description": "Longer description of what the app does",
   "author": "Your Name",
   "entrypoint": "index.html",
-  "permissions": {
-    "network": ["api.example.com"],
-    "fs": ["./assets"]
-  }
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Fetches weather data from the API.",
+      "whitelist": ["https://api.weather.com"]
+    }
+  ]
 }
 ```
 
 **`package_id` rules:** Must be a valid reverse-domain name where each segment starts with a lowercase letter and contains only lowercase letters or numbers. No hyphens. Example: `com.myname.myapp` (valid), `com.my-name.my-app` (invalid).
 
-**`permissions.network`:** List domains your app needs to access. Use `["*"]` for unrestricted network access (e.g. apps that connect to user-configured servers).
+**`permissions`:** an array of objects, not a key-value map (`{ "network": [...] }` fails validation). Each object has `name` (one of `network`, `location`, `g2-microphone`, `phone-microphone`, `album`, `camera`), a `desc` of 1-300 characters, and, for `network` only, an optional `whitelist` (default `[]`). Declare only what the app really uses; unused entries are flagged at review.
+
+**`network.whitelist`:** one full origin per entry, e.g. `https://api.weather.com`. Bare hostnames and wildcards (`*`) are not supported, and `http://` is only useful against a LAN dev server. Per the official docs the Even app blocks WebView requests (`fetch`, `XMLHttpRequest`, WebSocket) to any origin not on the list, so an empty list allows nothing. Enforcement has been observed to be looser in some builds, so list every origin anyway. Apps that let users type their own server URL cannot list it in advance; say so in `desc` and expect such URLs to be blocked wherever the check is enforced. The whitelist is not a CORS bypass: the server must still return valid CORS headers. See https://hub.evenrealities.com/docs/build/networking.
 
 ## Recommended npm scripts
 

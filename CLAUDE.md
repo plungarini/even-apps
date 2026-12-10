@@ -456,6 +456,17 @@ npm install -D @evenrealities/evenhub-simulator@^0.6.2
 
 ---
 
+## Code Architecture
+
+How every app's code is organised (layers, modules, size limits, naming, tests) is defined in [`ARCHITECTURE.md`](./ARCHITECTURE.md). It is a read-only reference: read it before adding or moving code, and never edit it without Pietro's explicit instruction. Reference implementation: `apps/quiet-minutes`.
+
+Also in `ARCHITECTURE.md`:
+
+- **Performance:** before calling work done, run `tsc`, tests, `build` **and** `pack`, then check the output (bundle and `.ehpk` size). Investigate any unexplained growth.
+- **Not committed:** `.claude/`, `.docs/` (the single gitignored folder for docs, research, plans, reports and artifacts), one-time test or exploration scripts, and generated output (`dist/`, `*.ehpk`, `.wrangler/`, `.env`, `.dev.vars`) must be gitignored in every app.
+
+---
+
 ## Resources
 
 | Resource                               | URL                                                            |

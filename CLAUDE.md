@@ -260,6 +260,17 @@ npm run pack   # runs vite build then evenhub pack → outputs <app-name>.ehpk
 
 The `.ehpk` file is for future submission to the Even Hub portal. Never commit `.ehpk` files.
 
+### Before submitting a release
+
+Checks from past review rejections:
+
+- [ ] **Whitelist:** lists every origin the app calls with `fetch`, `XMLHttpRequest` or WebSocket (`wss://` needs its own entry), and nothing else. Do not add hosts just because they appear as strings in `dist/`; the reviewer accepts plain literals, and unused entries are flagged. Images are left out, though the docs do not say whether they count: check them on a real device.
+- [ ] **`react.dev`:** React builds embed `https://react.dev/errors/`, which the review reports. Strip it in `vite.config.ts` (see `dropReactErrorUrl` in any app).
+- [ ] **Fonts:** bundled with the app (`@fontsource`), never loaded from Google Fonts.
+- [ ] **No keys in the bundle:** the review rejects any API key, Firebase web keys included.
+- [ ] **Widgets:** an app with a widget sets `min_sdk_version` to `0.0.16` or higher.
+- [ ] **Portal:** the privacy and permission declarations there cover every permission the app requests.
+
 ---
 
 ## SDK Quick Reference

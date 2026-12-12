@@ -207,11 +207,19 @@ export default defineConfig({
 	"description": "Longer description shown in the Even Hub portal.",
 	"author": "Pietro Lungarini",
 	"entrypoint": "index.html",
-	"permissions": {
-		"network": ["*"]
-	}
+	"permissions": [
+		{
+			"name": "network",
+			"desc": "Why the app needs the network, in plain words (1-300 characters).",
+			"whitelist": ["https://api.example.com"]
+		}
+	]
 }
 ```
+
+**Permissions are an array of objects, not a key-value map** (`"permissions": {"network": [...]}` fails validation). Valid names: `network`, `location`, `g2-microphone`, `phone-microphone`, `album`, `camera`. Declare only what the app uses; unused entries are flagged at review.
+
+**`network.whitelist`:** one full origin per entry (`https://api.example.com`); no wildcards or bare hostnames, and plain `http://` is only for local dev. According to the official docs the Even app blocks every WebView request (`fetch`, `XMLHttpRequest`, WebSocket) to an origin that is not listed, and an empty list allows nothing. In practice enforcement has been seen to be looser (a user's custom server URL worked without being listed), so always list every origin the app calls anyway; do not rely on it being unenforced. The whitelist does not bypass CORS: the server must still send the right `Access-Control-Allow-Origin` headers. Source: https://hub.evenrealities.com/docs/build/networking and https://hub.evenrealities.com/docs/ship/packaging.
 
 **`package_id` rules:** reverse-domain format, all lowercase letters or numbers per segment, no hyphens. Valid: `com.plungarini.weather`. Invalid: `com.plungarini.my-weather`.
 
@@ -251,6 +259,17 @@ npm run pack   # runs vite build then evenhub pack → outputs <app-name>.ehpk
 ```
 
 The `.ehpk` file is for future submission to the Even Hub portal. Never commit `.ehpk` files.
+
+### Before submitting a release
+
+Checks from past review rejections:
+
+- [ ] **Whitelist:** lists every origin the app calls with `fetch`, `XMLHttpRequest` or WebSocket (`wss://` needs its own entry), and nothing else. Do not add hosts just because they appear as strings in `dist/`; the reviewer accepts plain literals, and unused entries are flagged. Images are left out, though the docs do not say whether they count: check them on a real device.
+- [ ] **`react.dev`:** React builds embed `https://react.dev/errors/`, which the review reports. Strip it in `vite.config.ts` (see `dropReactErrorUrl` in any app).
+- [ ] **Fonts:** bundled with the app (`@fontsource`), never loaded from Google Fonts.
+- [ ] **No keys in the bundle:** the review rejects any API key, Firebase web keys included.
+- [ ] **Widgets:** an app with a widget sets `min_sdk_version` to `0.0.16` or higher.
+- [ ] **Portal:** the privacy and permission declarations there cover every permission the app requests.
 
 ---
 
@@ -448,6 +467,17 @@ npm install -D @evenrealities/evenhub-simulator@^0.6.2
 
 ---
 
+## Code Architecture
+
+How every app's code is organised (layers, modules, size limits, naming, tests) is defined in [`ARCHITECTURE.md`](./ARCHITECTURE.md). It is a read-only reference: read it before adding or moving code, and never edit it without Pietro's explicit instruction. Reference implementation: `apps/quiet-minutes`.
+
+Also in `ARCHITECTURE.md`:
+
+- **Performance:** before calling work done, run `tsc`, tests, `build` **and** `pack`, then check the output (bundle and `.ehpk` size). Investigate any unexplained growth.
+- **Not committed:** `.claude/`, `.docs/` (the single gitignored folder for docs, research, plans, reports and artifacts), one-time test or exploration scripts, and generated output (`dist/`, `*.ehpk`, `.wrangler/`, `.env`, `.dev.vars`) must be gitignored in every app.
+
+---
+
 ## Resources
 
 | Resource                               | URL                                                            |
@@ -464,3 +494,4 @@ npm install -D @evenrealities/evenhub-simulator@^0.6.2
 | Example: weather app                   | https://github.com/nickustinov/weather-even-g2                 |
 | Example: tesla app                     | https://github.com/nickustinov/tesla-even-g2                   |
 | Deep research doc                      | ./docs/even-hub-research.md                                    |
+| Widget testing in the simulator        | ./docs/widget-simulator-testing.md (`scripts/widget-sim.mjs`)  |

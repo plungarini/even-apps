@@ -62,6 +62,11 @@ const displayName =
 	(argMap.display || (await ask('Display name (default: "' + defaultDisplay + '"): '))).trim() || defaultDisplay;
 if (rl) rl.close();
 
+// Keep in step with the apps under apps/.
+const SDK_VERSION = '0.0.16';
+const CLI_VERSION = '0.2.0';
+const SIMULATOR_VERSION = '0.9.5';
+
 // ─── derived values ──────────────────────────────────────────────────────────
 
 const repoName = name + '-even';
@@ -93,11 +98,10 @@ write(
 				dev: 'vite --host 0.0.0.0 --port 5173',
 				build: 'tsc && vite build',
 				qr: 'node ../../scripts/qr.mjs',
-				pack: 'npm run build && evenhub pack app.json dist -o ' + name + '.ehpk',
+				pack: 'npm run build && evenhub pack app.json dist -o ' + name + '.ehpk --sdk-ver ' + SDK_VERSION,
 				emulator: 'npx evenhub-simulator http://localhost:5173/',
 			},
 			dependencies: {
-				'@evenrealities/even_hub_sdk': '^0.0.10',
 				'@evenrealities/pretext': '^0.1.4',
 				'class-variance-authority': '^0.7.1',
 				clsx: '^2.1.1',
@@ -108,8 +112,9 @@ write(
 				'tailwind-merge': '^3.0.0',
 			},
 			devDependencies: {
-				'@evenrealities/evenhub-cli': '^0.1.13',
-				'@evenrealities/evenhub-simulator': '^0.7.3',
+				'@evenrealities/even_hub_sdk': SDK_VERSION,
+				'@evenrealities/evenhub-cli': CLI_VERSION,
+				'@evenrealities/evenhub-simulator': SIMULATOR_VERSION,
 				'@tailwindcss/vite': '^4.2.4',
 				'@types/node': '^25.5.0',
 				'@types/react': '^19.2.14',
@@ -137,12 +142,11 @@ write(
 			edition: '202601',
 			entrypoint: 'index.html',
 			description: displayName + ' app for Even Realities glasses',
-			author: githubUser,
+			author: githubUser === 'plungarini' ? 'Pietro Lungarini' : githubUser,
 			permissions: [],
 			supported_languages: ['en'],
 			tagline: '',
-			min_app_version: '2.1.1',
-			min_sdk_version: '0.0.9',
+			min_sdk_version: '0.0.14',
 		},
 		null,
 		2,
@@ -259,14 +263,13 @@ write(
 write(
 	path.join(outDir, 'src', 'App.tsx'),
 	[
-		"import { AppShell, Card } from 'even-toolkit/web';",
+		"import { AppShell, Card, NavHeader } from 'even-toolkit/web';",
 		'',
 		'export default function App() {',
 		'  return (',
-		'    <AppShell>',
+		'    <AppShell header={<NavHeader title="' + displayName + '" />}>',
 		'      <div className="px-3 pt-4 pb-8">',
 		'        <Card>',
-		'          <h1 className="text-lg font-semibold mb-2">' + displayName + '</h1>',
 		'          <p className="text-[15px] text-text-dim">',
 		'            Open the Even app on your phone to project this app onto the G2 glasses.',
 		'          </p>',
